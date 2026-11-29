@@ -631,9 +631,16 @@ test.describe('NORI Upgrade Suite: Booking Edit, Post-Approval Notification, Her
     }
   })
 
-  test('HR-01..HR-20 & Responsive Matrix (320px-1920px): Hero Carousel autoplay, controls, swipe, SearchBar state preservation, CMS sync & zero overflow', async ({
+  test('HR-01..HR-20 & Responsive Matrix (320px-1920px): Minimalist Hero Carousel dots, centered layout, swipe, SearchBar preservation & zero overflow', async ({
     page,
   }) => {
+    const consoleErrors: string[] = []
+    const pageErrors: string[] = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text())
+    })
+    page.on('pageerror', (err) => pageErrors.push(err.message))
+
     await page.setViewportSize({ width: 1280, height: 840 })
     await page.goto('/', { waitUntil: 'networkidle' })
 
@@ -650,6 +657,59 @@ test.describe('NORI Upgrade Suite: Booking Edit, Post-Approval Notification, Her
       600,
     )
 
+    // Minimalist UI assertions: no pill wrapper, no numeric counter, no prev/next arrows, no progress bar
+    await expect(carousel.getByRole('button', { name: 'Chuyển về slide trước' })).toHaveCount(0)
+    await expect(carousel.getByRole('button', { name: 'Chuyển sang slide tiếp theo' })).toHaveCount(
+      0,
+    )
+    await expect(carousel).not.toContainText(/0[1-9]\s*\/\s*0[1-9]/)
+
+    const dotGroup = carousel.getByRole('group', { name: 'Chỉ số slide' })
+    await expect(dotGroup).toBeVisible()
+    const dots = dotGroup.getByRole('button')
+    await expect(dots).toHaveCount(5)
+
+    // Verify centered dots, transparent wrapper, 6-8px dot geometry, bright active vs translucent inactive
+    const uiMetrics = await page.evaluate(() => {
+      const hero = document.querySelector('section[aria-roledescription="carousel"]')!
+      const group = hero.querySelector('[role="group"][aria-label="Chỉ số slide"]')!
+      const buttons = Array.from(group.querySelectorAll('button'))
+      const heroRect = hero.getBoundingClientRect()
+      const groupRect = group.getBoundingClientRect()
+      const groupCs = getComputedStyle(group)
+      const dotStyles = buttons.map((btn, idx) => {
+        const dot = btn.querySelector('span')!
+        const r = dot.getBoundingClientRect()
+        const cs = getComputedStyle(dot)
+        return {
+          idx,
+          btnW: btn.getBoundingClientRect().width,
+          btnH: btn.getBoundingClientRect().height,
+          dotW: r.width,
+          dotH: r.height,
+          bg: cs.backgroundColor,
+        }
+      })
+      return {
+        heroCenterX: heroRect.left + heroRect.width / 2,
+        groupCenterX: groupRect.left + groupRect.width / 2,
+        groupBg: groupCs.backgroundColor,
+        groupBorderWidth: parseFloat(groupCs.borderTopWidth || '0'),
+        dotStyles,
+      }
+    })
+    expect(Math.abs(uiMetrics.groupCenterX - uiMetrics.heroCenterX)).toBeLessThanOrEqual(2)
+    expect(uiMetrics.groupBg).toBe('rgba(0, 0, 0, 0)')
+    expect(uiMetrics.groupBorderWidth).toBe(0)
+    expect(uiMetrics.dotStyles[0].dotW).toBeGreaterThanOrEqual(6)
+    expect(uiMetrics.dotStyles[0].dotW).toBeLessThanOrEqual(8.5)
+    expect(uiMetrics.dotStyles[0].bg).toBe('rgb(255, 255, 255)')
+    expect(uiMetrics.dotStyles[1].dotW).toBeGreaterThanOrEqual(6)
+    expect(uiMetrics.dotStyles[1].dotW).toBeLessThanOrEqual(8.5)
+    expect(uiMetrics.dotStyles[1].bg).toMatch(/(\/\s*0\.45|,\s*0\.45\))/)
+    expect(uiMetrics.dotStyles[0].btnW).toBeGreaterThanOrEqual(24)
+    expect(uiMetrics.dotStyles[0].btnH).toBeGreaterThanOrEqual(24)
+
     // HR-11: Fill SearchBar inputs BEFORE transitioning Hero slides -> verify SearchBar state is 100% preserved!
     const testStart = addDays(businessToday(), 14)
     const testEnd = addDays(testStart, 3)
@@ -659,18 +719,21 @@ test.describe('NORI Upgrade Suite: Booking Edit, Post-Approval Notification, Her
     await heroEndInput.fill(testEnd)
     await page.getByLabel('Loại phương tiện', { exact: true }).selectOption('MOTORBIKE')
 
-    // HR-05 & HR-06: Next / Prev buttons & indicator synchronization
-    await carousel.getByRole('button', { name: 'Chuyển sang slide tiếp theo' }).click()
+    // HR-05 & HR-06: Clicking dot indicators updates active slide and aria-pressed
+    await carousel.getByRole('button', { name: 'Xem thông điệp 2' }).click()
     await expect(carousel.locator('h1')).toContainText('Một lựa chọn.')
-    await expect(carousel).toContainText('02')
+    await expect(carousel.getByRole('button', { name: 'Xem thông điệp 2' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
 
-    // HR-02 & HR-04: Loop last -> first cleanly
+    // HR-02 & HR-04: Dot 5 -> keyboard ArrowRight wraps cleanly back to slide 1
     await carousel.getByRole('button', { name: 'Xem thông điệp 5' }).click()
     await expect(carousel.locator('h1')).toContainText('Vượt cung đường xa.')
-    await carousel.getByRole('button', { name: 'Chuyển sang slide tiếp theo' }).click()
+    await carousel.getByRole('button', { name: 'Xem thông điệp 5' }).press('ArrowRight')
     await expect(carousel.locator('h1')).toContainText('Mọi hành trình.')
 
-    // HR-07: Pause & Resume button toggles aria-pressed cleanly
+    // HR-07: Subtle Pause & Resume icon button toggles aria-pressed cleanly
     const pauseBtn = carousel.getByRole('button', { name: 'Tạm dừng tự động chuyển slide' })
     await pauseBtn.click()
     const resumeBtn = carousel.getByRole('button', { name: 'Tiếp tục tự động chuyển slide' })
@@ -682,6 +745,57 @@ test.describe('NORI Upgrade Suite: Booking Edit, Post-Approval Notification, Her
     await expect(heroEndInput).toHaveValue(testEnd)
     await expect(page.getByLabel('Loại phương tiện', { exact: true })).toHaveValue('MOTORBIKE')
 
+    // Mobile swipe gesture (375x812) & horizontal centering check
+    await page.setViewportSize({ width: 375, height: 812 })
+    const mobileCenterDiff = await page.evaluate(() => {
+      const hero = document.querySelector('section[aria-roledescription="carousel"]')!
+      const group = hero.querySelector('[role="group"][aria-label="Chỉ số slide"]')!
+      const hr = hero.getBoundingClientRect()
+      const gr = group.getBoundingClientRect()
+      return Math.abs(gr.left + gr.width / 2 - (hr.left + hr.width / 2))
+    })
+    expect(mobileCenterDiff).toBeLessThanOrEqual(2)
+
+    await carousel.evaluate((el) => {
+      const mkTouch = (x: number, y: number) =>
+        new Touch({ identifier: 1, target: el, clientX: x, clientY: y })
+      el.dispatchEvent(
+        new TouchEvent('touchstart', {
+          bubbles: true,
+          cancelable: true,
+          touches: [mkTouch(280, 260)],
+        }),
+      )
+      el.dispatchEvent(
+        new TouchEvent('touchend', {
+          bubbles: true,
+          cancelable: true,
+          changedTouches: [mkTouch(120, 260)],
+        }),
+      )
+    })
+    await expect(carousel.locator('h1')).toContainText('Một lựa chọn.')
+
+    await carousel.evaluate((el) => {
+      const mkTouch = (x: number, y: number) =>
+        new Touch({ identifier: 2, target: el, clientX: x, clientY: y })
+      el.dispatchEvent(
+        new TouchEvent('touchstart', {
+          bubbles: true,
+          cancelable: true,
+          touches: [mkTouch(120, 260)],
+        }),
+      )
+      el.dispatchEvent(
+        new TouchEvent('touchend', {
+          bubbles: true,
+          cancelable: true,
+          changedTouches: [mkTouch(280, 260)],
+        }),
+      )
+    })
+    await expect(carousel.locator('h1')).toContainText('Mọi hành trình.')
+
     // Section 34 Responsive Matrix across all 9 required widths (320px -> 1920px)
     for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 860 })
@@ -689,6 +803,151 @@ test.describe('NORI Upgrade Suite: Booking Edit, Post-Approval Notification, Her
         () => document.documentElement.scrollWidth <= window.innerWidth + 1,
       )
       expect(noOverflow, `Expected zero horizontal overflow on / at ${width}px`).toBe(true)
+    }
+
+    expect(pageErrors).toEqual([])
+    expect(consoleErrors).toEqual([])
+  })
+
+  test('HR-CMS-EDGE: Hero Carousel autoplay loop, Pause/reduced-motion guard, and dynamic 0 / 1 / N slide controls', async ({
+    browser,
+    page,
+  }) => {
+    const { email: adminEmail, password: adminPassword } = getAdminCredentials()
+    const adminCtx = await browser.newContext()
+
+    const loginRes = await adminCtx.request.post(`${ORIGIN}/nori-api/auth/login`, {
+      headers: AUTH_HEADERS,
+      data: { email: adminEmail, password: adminPassword },
+    })
+    expect(loginRes.status()).toBe(200)
+
+    const initialPublishedRes = await adminCtx.request.get(
+      `${ORIGIN}/nori-api/dashboard/content?draft=false`,
+    )
+    expect(initialPublishedRes.status()).toBe(200)
+    const initialPublished = (await initialPublishedRes.json()).data
+    const origSlides = (initialPublished.heroSlides ?? []) as Record<string, unknown>[]
+    expect(origSlides.length).toBeGreaterThanOrEqual(2)
+
+    const mapSlidePayload = (
+      s: Record<string, unknown>,
+      idx: number,
+      overrides?: Record<string, unknown>,
+    ) => ({
+      id: s.id,
+      titleFirst: s.titleFirst,
+      titleSecond: s.titleSecond,
+      eyebrow: s.eyebrow,
+      categoryBadge: s.categoryBadge,
+      description: s.description,
+      ctaText: s.ctaText,
+      ctaHref: s.ctaHref,
+      secondaryText: s.secondaryText,
+      secondaryHref: s.secondaryHref,
+      desktopImageId: s.desktopImageId,
+      mobileImageId: s.mobileImageId,
+      focalX: s.focalX ?? 50,
+      focalY: s.focalY ?? 50,
+      mobileFocalX: s.mobileFocalX ?? 50,
+      mobileFocalY: s.mobileFocalY ?? 50,
+      relatedCategory: s.relatedCategory,
+      relatedModelId: s.relatedModelId,
+      credit: s.credit,
+      sourceUrl: s.sourceUrl,
+      durationSeconds: s.durationSeconds,
+      order: idx,
+      active: s.active !== false,
+      ...overrides,
+    })
+
+    try {
+      // 1. Configure 2 active slides with 3s autoplay to verify real autoplay & loop-back-to-first
+      const twoSlides = origSlides
+        .slice(0, 2)
+        .map((s, idx) => mapSlidePayload(s, idx, { durationSeconds: 3, active: true }))
+      const patch2 = await adminCtx.request.patch(`${ORIGIN}/nori-api/dashboard/content`, {
+        headers: AUTH_HEADERS,
+        data: { _status: 'published', heroAutoplaySeconds: 3, heroSlides: twoSlides },
+      })
+      expect(patch2.status()).toBe(200)
+
+      await page.setViewportSize({ width: 1280, height: 840 })
+      await page.goto('/', { waitUntil: 'networkidle' })
+      // Keep pointer & focus outside Hero controls so autoplay runs naturally
+      await page.mouse.move(10, 10)
+      await page.locator('main').evaluate((el) => (el as HTMLElement).blur?.())
+
+      const carousel = page.getByRole('region', {
+        name: 'Bộ sưu tập phương tiện & Hành trình NORI',
+      })
+      await expect(
+        carousel.getByRole('group', { name: 'Chỉ số slide' }).getByRole('button'),
+      ).toHaveCount(2)
+      await expect(carousel.locator('h1')).toContainText(String(twoSlides[0].titleFirst))
+
+      // Wait for real 3s autoplay: slide 1 -> slide 2, then slide 2 -> slide 1 (loop)
+      await expect(carousel.locator('h1')).toContainText(String(twoSlides[1].titleFirst), {
+        timeout: 6000,
+      })
+      await expect(carousel.locator('h1')).toContainText(String(twoSlides[0].titleFirst), {
+        timeout: 6000,
+      })
+
+      // Pause stops autoplay
+      await carousel.getByRole('button', { name: 'Tạm dừng tự động chuyển slide' }).click()
+      await page.mouse.move(10, 10)
+      await page.waitForTimeout(3500)
+      await expect(carousel.locator('h1')).toContainText(String(twoSlides[0].titleFirst))
+
+      // Reduced motion stops autoplay
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.reload({ waitUntil: 'networkidle' })
+      await page.waitForTimeout(3500)
+      await expect(carousel.locator('h1')).toContainText(String(twoSlides[0].titleFirst))
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+
+      // 2. Configure 1 active slide -> controls (dots & pause/play) MUST automatically hide
+      const oneSlide = [mapSlidePayload(origSlides[0], 0, { active: true })]
+      const patch1 = await adminCtx.request.patch(`${ORIGIN}/nori-api/dashboard/content`, {
+        headers: AUTH_HEADERS,
+        data: { _status: 'published', heroSlides: oneSlide },
+      })
+      expect(patch1.status()).toBe(200)
+
+      await page.reload({ waitUntil: 'networkidle' })
+      await expect(carousel.locator('h1')).toContainText(String(oneSlide[0].titleFirst))
+      await expect(carousel.getByRole('group', { name: 'Chỉ số slide' })).toHaveCount(0)
+      await expect(
+        carousel.getByRole('button', { name: /Tạm dừng tự động|Tiếp tục tự động/ }),
+      ).toHaveCount(0)
+
+      // 3. Configure 0 active slides (all inactive) -> fallback Hero renders without dots or errors
+      const zeroSlides = [mapSlidePayload(origSlides[0], 0, { active: false })]
+      const patch0 = await adminCtx.request.patch(`${ORIGIN}/nori-api/dashboard/content`, {
+        headers: AUTH_HEADERS,
+        data: { _status: 'published', heroSlides: zeroSlides },
+      })
+      expect(patch0.status()).toBe(200)
+
+      await page.reload({ waitUntil: 'networkidle' })
+      const fallbackHero = page.getByRole('region', { name: 'Giới thiệu phương tiện NORI' })
+      await expect(fallbackHero).toBeVisible()
+      await expect(fallbackHero.locator('h1')).toContainText('Mọi hành trình.')
+      await expect(page.getByRole('group', { name: 'Chỉ số slide' })).toHaveCount(0)
+      await expect(
+        page.getByRole('button', { name: /Tạm dừng tự động|Tiếp tục tự động/ }),
+      ).toHaveCount(0)
+    } finally {
+      await adminCtx.request.patch(`${ORIGIN}/nori-api/dashboard/content`, {
+        headers: AUTH_HEADERS,
+        data: {
+          _status: 'published',
+          heroAutoplaySeconds: initialPublished.heroAutoplaySeconds ?? 6,
+          heroSlides: origSlides.map((s, idx) => mapSlidePayload(s, idx)),
+        },
+      })
+      await adminCtx.close()
     }
   })
 

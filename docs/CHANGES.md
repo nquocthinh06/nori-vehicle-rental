@@ -1,5 +1,19 @@
 # NHẬT KÝ THAY ĐỔI VÀ NÂNG CẤP HỆ THỐNG NORI (CHANGELOG)
 
+## [Phiên bản 2.8.0] — 2026-11-29: Tinh chỉnh Minimalist UI cho Hero Carousel Trang chủ
+
+- **`src/components/home/hero.tsx`**:
+  - Loại bỏ khung nền bo tròn (`rounded-pill`, `bg-night/85`, `backdrop-blur-md`), bộ đếm số thứ tự (`01 / 05`), nút mũi tên trái/phải và thanh tiến trình chạy ngang ở đáy Hero Carousel.
+  - Thay thế bằng **Carousel Dot Indicators** (`size-2` = `8px` trắng nổi bật `bg-inverse` cho slide đang hiển thị; `size-1.5` = `6px` trong suốt nhẹ `bg-inverse/45` cho các slide còn lại) căn chính giữa phía dưới Hero Banner qua bố cục `grid-cols-[1fr_auto_1fr]`, vẫn bảo đảm vùng chạm WCAG 2.2 AA (`min-h-7 min-w-7` = `28×28px`).
+  - Giữ nút **Pause/Play** dưới dạng biểu tượng nhỏ, không khung nền gây rối; tự động ẩn toàn bộ điều khiển khi CMS chỉ cấu hình `0` hoặc `1` slide hoạt động.
+  - Bổ sung `touch-pan-y` giúp cuộn dọc mượt mà và giữ nguyên cơ chế tự động chuyển ảnh, crossfade `700ms`, quay vòng về slide đầu, vuốt cảm ứng di động và `prefers-reduced-motion`.
+- **`src/app/(frontend)/styles.css`**:
+  - Loại bỏ `@keyframes noriHeroProgress` không còn sử dụng.
+- **`DESIGN.md`**:
+  - Cập nhật mục `3.5 Motion & Hero Carousel Controls` mô tả chuẩn thiết kế Minimalist Hero Carousel.
+- **`tests/e2e/upgrade-workflows.spec.ts`, `tests/e2e/nori.spec.ts`, `tests/e2e/performance-media-smoke.spec.ts`**:
+  - Cập nhật và bổ sung kiểm thử E2E xác minh giao diện tối giản (không khung nền, không bộ đếm, không mũi tên, không thanh tiến trình), căn giữa dấu chấm, thao tác bấm chấm, vuốt di động, autoplay quay vòng, Pause/Play, `prefers-reduced-motion` và các trường hợp `0`, `1`, nhiều slide từ CMS.
+
 ## [Phiên bản 2.1.0] — 2026-11-18: Kiểm định & Hoàn thiện Responsive, PWA, Hiệu năng & Đồng bộ Dữ liệu
 
 ### 1. Đồng bộ Dữ liệu & Dynamic Routing

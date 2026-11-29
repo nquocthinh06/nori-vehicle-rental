@@ -664,7 +664,7 @@ export function Hero({
           nextSlide()
         }
       }}
-      className="relative overflow-hidden bg-night select-none md:min-h-hero lg:max-h-[41rem]"
+      className="relative touch-pan-y overflow-hidden bg-night select-none md:min-h-hero lg:max-h-[41rem]"
     >
       {/* Layered Crossfade Vehicle Slides (lazy mounted on demand; slide 0 prioritized) */}
       <div className="absolute inset-0" aria-hidden="true">
@@ -756,15 +756,20 @@ export function Hero({
           </div>
         </div>
 
-        {/* Bottom Carousel Controls Bar */}
+        {/* Bottom Minimalist Carousel Controls */}
         <div
-          onMouseEnter={() => setIsControlHovered(true)}
-          onMouseLeave={() => setIsControlHovered(false)}
-          className="flex flex-wrap items-center justify-between gap-3 pt-2"
+          className={cn(
+            'w-full items-center gap-1 md:gap-2',
+            totalSlides > 1
+              ? totalSlides > 7
+                ? 'flex flex-wrap justify-center pt-2 md:grid md:grid-cols-[1fr_auto_1fr]'
+                : 'grid grid-cols-[1fr_auto_1fr] pt-2'
+              : 'hidden pt-2 md:grid md:grid-cols-[1fr_auto_1fr]',
+          )}
         >
-          <div className="hidden items-center gap-2 text-micro text-inverse/80 md:flex">
-            <Icon name="pin" className="size-3.5 text-brand-bright" />
-            <span>
+          <div className="col-start-1 hidden min-w-0 items-center gap-2 pr-4 text-micro text-inverse/75 md:flex lg:pr-8">
+            <Icon name="pin" className="size-3.5 shrink-0 text-brand-bright" />
+            <span className="truncate">
               {currentSlide.credit
                 ? `Hình ảnh phương tiện tham khảo (${currentSlide.credit}) · Xem kho xe thực tế tại chi tiết từng dòng xe.`
                 : 'Không chỉ là điểm đến. Là trọn vẹn hành trình cùng NORI.'}
@@ -772,26 +777,14 @@ export function Hero({
           </div>
 
           {totalSlides > 1 && (
-            <div className="ml-auto flex items-center gap-1.5 rounded-pill border border-inverse/20 bg-night/85 px-2.5 py-1.5 shadow-float backdrop-blur-md sm:gap-2 sm:px-3">
-              <Button
-                variant="ghost"
-                size="cell"
-                aria-label="Chuyển về slide trước"
-                onClick={prevSlide}
-                className="min-h-7 min-w-7 size-7 rounded-pill text-inverse hover:bg-inverse/20"
+            <>
+              <div
+                onMouseEnter={() => setIsControlHovered(true)}
+                onMouseLeave={() => setIsControlHovered(false)}
+                role="group"
+                aria-label="Chỉ số slide"
+                className="col-start-2 flex flex-wrap items-center justify-center"
               >
-                <Icon name="chevron-left" className="size-3.5" />
-              </Button>
-
-              <Text
-                as="span"
-                className="hidden min-w-[3.25rem] px-1 text-center text-caption font-semibold tracking-wider tabular-nums text-inverse sm:inline"
-              >
-                0{safeActive + 1}
-                <span className="ml-0.5 text-micro text-inverse/60">/ 0{totalSlides}</span>
-              </Text>
-
-              <div className="flex items-center gap-0.5 px-0.5" aria-label="Chỉ số slide">
                 {slides.map((s, i) => {
                   const isCurrent = safeActive === i
                   return (
@@ -802,77 +795,65 @@ export function Hero({
                       aria-label={`Xem thông điệp ${i + 1}`}
                       title={`Slide ${i + 1}: ${s.categoryBadge}`}
                       onClick={() => setActive(i)}
-                      className="group relative flex min-h-7 min-w-7 items-center justify-center px-1 focus-visible:outline-inverse"
+                      className="group flex min-h-7 min-w-7 items-center justify-center rounded-pill focus-visible:outline-inverse"
                     >
                       <span
+                        aria-hidden="true"
                         className={cn(
-                          'relative block h-1.5 overflow-hidden rounded-pill transition-all duration-300',
+                          'block rounded-pill transition-all duration-300',
                           isCurrent
-                            ? 'w-6 bg-inverse/30'
-                            : 'w-2 bg-inverse/40 group-hover:w-3.5 group-hover:bg-inverse/70',
+                            ? 'size-2 bg-inverse shadow-[0_1px_4px_rgb(0_0_0/0.45)]'
+                            : 'size-1.5 bg-inverse/45 group-hover:bg-inverse/80',
                         )}
-                      >
-                        {isCurrent && (
-                          <span
-                            key={`prog-${safeActive}-${shouldAutoPlay ? 'run' : 'hold'}`}
-                            className="block size-full origin-left rounded-pill bg-brand-bright"
-                            style={
-                              shouldAutoPlay
-                                ? {
-                                    animation: `noriHeroProgress ${activeDurationSec}s linear forwards`,
-                                  }
-                                : undefined
-                            }
-                          />
-                        )}
-                      </span>
+                      />
                     </button>
                   )
                 })}
               </div>
 
-              <Button
-                variant="ghost"
-                size="cell"
-                aria-label="Chuyển sang slide tiếp theo"
-                onClick={nextSlide}
-                className="min-h-7 min-w-7 size-7 rounded-pill text-inverse hover:bg-inverse/20"
-              >
-                <Icon name="chevron-right" className="size-3.5" />
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="cell"
-                aria-pressed={isPaused}
-                aria-label={
-                  isPaused ? 'Tiếp tục tự động chuyển slide' : 'Tạm dừng tự động chuyển slide'
-                }
-                title={isPaused ? 'Tiếp tục tự động chuyển' : 'Tạm dừng tự động chuyển'}
-                onClick={() => setIsPaused((prev) => !prev)}
-                className="ml-0.5 min-h-7 min-w-7 size-7 rounded-pill border-l border-inverse/20 pl-1.5 text-inverse/90 hover:bg-inverse/20 hover:text-inverse"
-              >
-                {isPaused ? (
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    className="size-3"
-                  >
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                ) : (
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    className="size-3"
-                  >
-                    <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
-                  </svg>
+              <div
+                onMouseEnter={() => setIsControlHovered(true)}
+                onMouseLeave={() => setIsControlHovered(false)}
+                className={cn(
+                  'flex items-center',
+                  totalSlides > 7
+                    ? 'md:col-start-3 md:justify-self-start'
+                    : 'col-start-3 justify-self-start',
                 )}
-              </Button>
-            </div>
+              >
+                <Button
+                  variant="ghost"
+                  size="cell"
+                  aria-pressed={isPaused}
+                  aria-label={
+                    isPaused ? 'Tiếp tục tự động chuyển slide' : 'Tạm dừng tự động chuyển slide'
+                  }
+                  title={isPaused ? 'Tiếp tục tự động chuyển' : 'Tạm dừng tự động chuyển'}
+                  onClick={() => setIsPaused((prev) => !prev)}
+                  className="ml-0.5 min-h-7 min-w-7 size-7 rounded-pill text-inverse/75 hover:bg-inverse/15 hover:text-inverse focus-visible:outline-inverse"
+                >
+                  {isPaused ? (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                      className="size-3.5"
+                    >
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  ) : (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                      className="size-3.5"
+                    >
+                      <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                    </svg>
+                  )}
+                </Button>
+              </div>
+            </>
           )}
         </div>
       </Container>

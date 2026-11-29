@@ -208,11 +208,21 @@ for (const route of publicRoutes) {
   })
 }
 
-test('hero carousel switches on explicit user action', async ({ page }) => {
+test('hero carousel switches on explicit user action with minimalist dot controls', async ({
+  page,
+}) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Xem thông điệp 2' }).click()
+  await expect(page.getByRole('button', { name: 'Chuyển về slide trước' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Chuyển sang slide tiếp theo' })).toHaveCount(0)
+  const dot1 = page.getByRole('button', { name: 'Xem thông điệp 1' })
+  const dot2 = page.getByRole('button', { name: 'Xem thông điệp 2' })
+  const dot3 = page.getByRole('button', { name: 'Xem thông điệp 3' })
+  await expect(dot1).toHaveAttribute('aria-pressed', 'true')
+  await dot2.click()
+  await expect(dot2).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('h1')).toContainText('Một lựa chọn.')
-  await page.getByRole('button', { name: 'Xem thông điệp 3' }).click()
+  await dot3.click()
+  await expect(dot3).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('h1')).toContainText('Chạm ước mơ.')
 })
 

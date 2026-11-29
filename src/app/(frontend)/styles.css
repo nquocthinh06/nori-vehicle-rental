@@ -95,15 +95,6 @@
   }
 }
 
-@keyframes noriHeroProgress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 @layer base {
   :root {
     color-scheme: light;

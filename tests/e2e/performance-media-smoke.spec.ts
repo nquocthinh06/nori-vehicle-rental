@@ -84,29 +84,26 @@ test.describe('NORI Performance Smoke, Media Integrity, Payment Isolation & Cach
     expect(heroDims.naturalWidth).toBeGreaterThan(0)
     expect(heroDims.naturalHeight).toBeGreaterThan(0)
 
-    // Advance Hero Carousel slide and verify slide 2 decodes cleanly without request storm
-    const nextBtn = page
-      .getByRole('button', { name: /Slide tiếp theo|Ảnh tiếp theo|Next/i })
-      .first()
-    if (await nextBtn.isVisible().catch(() => false)) {
-      const reqCountBefore = mediaResponses.length
-      await nextBtn.click()
-      await page.waitForTimeout(800)
-      const slideDims = await page.locator('section img').evaluateAll((imgs) =>
-        (imgs as HTMLImageElement[])
-          .filter((img) => {
-            const rect = img.getBoundingClientRect()
-            return rect.width > 50 && rect.height > 50
-          })
-          .map((img) => ({
-            naturalWidth: img.naturalWidth,
-            naturalHeight: img.naturalHeight,
-          })),
-      )
-      expect(slideDims.some((d) => d.naturalWidth > 0 && d.naturalHeight > 0)).toBe(true)
-      // Must NOT trigger runaway image fetches
-      expect(mediaResponses.length - reqCountBefore).toBeLessThan(15)
-    }
+    // Advance Hero Carousel slide via minimalist dot indicator and verify slide 2 decodes cleanly without request storm
+    const slide2Dot = page.getByRole('button', { name: 'Xem thông điệp 2' })
+    await expect(slide2Dot).toBeVisible()
+    const reqCountBefore = mediaResponses.length
+    await slide2Dot.click()
+    await page.waitForTimeout(800)
+    const slideDims = await page.locator('section img').evaluateAll((imgs) =>
+      (imgs as HTMLImageElement[])
+        .filter((img) => {
+          const rect = img.getBoundingClientRect()
+          return rect.width > 50 && rect.height > 50
+        })
+        .map((img) => ({
+          naturalWidth: img.naturalWidth,
+          naturalHeight: img.naturalHeight,
+        })),
+    )
+    expect(slideDims.some((d) => d.naturalWidth > 0 && d.naturalHeight > 0)).toBe(true)
+    // Must NOT trigger runaway image fetches
+    expect(mediaResponses.length - reqCountBefore).toBeLessThan(15)
 
     // 2. Vehicle Catalogue (/vehicles)
     const beforeVehiclesIdx = mediaResponses.length
