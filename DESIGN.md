@@ -94,7 +94,7 @@ Breakpoints: mobile <768px, tablet 768–1023px, desktop ≥1024px; xl ≥1280px
 
 ### 3.5 Motion & Hero Carousel Controls
 
-- Standard transition: 180ms; image hover: 500ms; entrance: 450ms; Hero crossfade: 700ms kèm zoom tinh tế `scale-[1.03]` trong `6s`.
+- Standard transition: 180ms; image hover: 500ms; entrance: 450ms; Hero crossfade: `1000ms cubic-bezier(0.22, 1, 0.36, 1)` mượt mà giữa slide mới và slide cũ, kèm chuyển động zoom nhẹ liên tục `noriHeroKenBurns` (`scale(1) -> scale(1.055)` trong `7.5s`, tạm dừng theo trạng thái Pause).
 - Easing: `cubic-bezier(.2,.7,.2,1)`.
 - Hero Carousel tự động chuyển đổi danh sách slide phương tiện quản trị từ CMS (`NoriSite.heroSlides`, không hardcode số lượng), hỗ trợ vuốt ngang trên thiết bị di động (`touch-pan-y`), quay vòng về slide đầu sau khi hết danh sách, tạm dừng khi người dùng bấm Pause, chạm cảm ứng, hover/focus điều khiển hoặc khi tab trình duyệt ẩn (`visibilitychange`).
 - **Minimalist Carousel UI**:
@@ -112,6 +112,9 @@ Breakpoints: mobile <768px, tablet 768–1023px, desktop ≥1024px; xl ≥1280px
 - **Bottom Sheet Filters**: Bộ lọc tìm kiếm trên di động xuất hiện dưới dạng Bottom Sheet trượt từ dưới lên, hỗ trợ gesture vuốt đóng, chip danh mục cuộn ngang và nút xác nhận ghim cố định.
 - **Active Filter Chips**: Hiển thị trạng thái các bộ lọc đang kích hoạt với nút gỡ bỏ nhanh hoặc nút `Xóa tất cả` để khôi phục trạng thái danh mục ban đầu.
 - **Touch Targets**: Mọi nút bấm, tab và chip điều hướng đều tuân thủ kích thước tối thiểu `44×44px` (WCAG 2.2 Success Criterion 2.5.8).
+- **Unified Floating UI Layering & Spacing (`FloatingUiProvider`)**:
+  - Phân tầng `z-index` thống nhất: `z-30` cho thanh neo đáy (`MobileBottomNav`, `StickyBookingBar`), `z-40` cho nút/gợi ý nổi không chặn thao tác (`AIAssistantLauncher`, `PwaManager` Install Prompt) và `SiteHeader` sticky, `z-[45]` cho backdrop modal/sheet (`Catalogue` filters), `z-50` cho overlay toàn màn hình (`AIChatPanel`, Mobile Drawer, `ToastProvider`, Banner cập nhật/ngoại tuyến), và top-layer cho native `<dialog>`.
+  - `AIAssistantLauncher` cố định góc dưới phải và tự động đo kích thước thực tế qua `ResizeObserver` (`bottomBarTop + 12px`); `PwaManager` Install Prompt tự động xếp phía trên `AIAssistantLauncher` với khoảng cách tối thiểu `16px` (`Math.max(bottomBarTop, aiLauncherTop) + 16px`), tự tạm ẩn khi mở `AIChatPanel`, khi ở `/checkout` hoặc khi ứng dụng đã cài đặt/đã đóng.
 
 ## 4. Component inventory
 

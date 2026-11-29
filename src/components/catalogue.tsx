@@ -371,7 +371,7 @@ export function Catalogue({ models }: { models: ModelView[] }) {
           <div
             aria-hidden="true"
             onClick={() => setFiltersOpen(false)}
-            className="fixed inset-0 z-40 bg-overlay/55 backdrop-blur-[2px] lg:hidden"
+            className="fixed inset-0 z-[45] bg-overlay/55 backdrop-blur-[2px] lg:hidden"
           />
         )}
         <aside

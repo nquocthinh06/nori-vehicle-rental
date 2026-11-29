@@ -233,6 +233,8 @@ function HeroSlideMedia({
   slide,
   isPrimary,
   isCurrent,
+  isZoomActive,
+  isPaused,
   isReducedMotion,
   previewViewport,
   failedUrls,
@@ -241,6 +243,8 @@ function HeroSlideMedia({
   slide: NormalizedSlide
   isPrimary: boolean
   isCurrent: boolean
+  isZoomActive: boolean
+  isPaused: boolean
   isReducedMotion: boolean
   previewViewport?: HeroPreviewViewport
   failedUrls: Record<string, boolean>
@@ -252,7 +256,7 @@ function HeroSlideMedia({
   const mobilePosition = slide.hasCustomMobile
     ? `${slide.mobileFocalX}% ${slide.mobileFocalY}%`
     : desktopPosition
-  const allowZoom = isCurrent && !isReducedMotion && slide.desktopWidth >= 1200
+  const allowZoom = isZoomActive && !isReducedMotion && slide.desktopWidth >= 600
 
   const commonSizes =
     previewViewport === 'mobile'
@@ -337,10 +341,16 @@ function HeroSlideMedia({
         style={{
           ...mobileImgProps.style,
           objectFit: 'cover',
+          ...(allowZoom
+            ? {
+                animation: 'noriHeroKenBurns 7.5s cubic-bezier(0.25, 0.1, 0.25, 1) forwards',
+                animationPlayState: isPaused ? 'paused' : 'running',
+              }
+            : { transform: 'scale(1)' }),
         }}
         className={cn(
-          'hero-focal-img size-full object-cover transition-transform duration-[6000ms] ease-out',
-          allowZoom ? 'scale-[1.03]' : 'scale-100',
+          'hero-focal-img size-full object-cover will-change-transform',
+          isCurrent ? 'transition-transform duration-1000 ease-out' : '',
         )}
       />
     </picture>
@@ -382,6 +392,8 @@ export function HeroSlidePreviewCanvas({
           slide={slide}
           isPrimary
           isCurrent
+          isZoomActive={false}
+          isPaused={false}
           isReducedMotion
           previewViewport={viewport}
           failedUrls={failedUrls}
@@ -495,6 +507,8 @@ export function Hero({
 
   const [active, setActive] = useState(0)
   const [mountedIndices, setMountedIndices] = useState<number[]>([0])
+  const [enteredIndices, setEnteredIndices] = useState<number[]>([0])
+  const [leavingIndex, setLeavingIndex] = useState<number | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const [isControlHovered, setIsControlHovered] = useState(false)
   const [isControlsFocused, setIsControlsFocused] = useState(false)
@@ -504,6 +518,7 @@ export function Hero({
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({})
 
   const sectionRef = useRef<HTMLElement>(null)
+  const prevActiveRef = useRef(0)
   const touchStartX = useRef<number | null>(null)
   const touchStartY = useRef<number | null>(null)
 
@@ -518,6 +533,30 @@ export function Hero({
 
   useEffect(() => {
     setMountedIndices((prev) => (prev.includes(safeActive) ? prev : [...prev, safeActive]))
+    if (!enteredIndices.includes(safeActive)) {
+      let raf2 = 0
+      const raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          setEnteredIndices((prev) => (prev.includes(safeActive) ? prev : [...prev, safeActive]))
+        })
+      })
+      return () => {
+        window.cancelAnimationFrame(raf1)
+        window.cancelAnimationFrame(raf2)
+      }
+    }
+  }, [safeActive, enteredIndices])
+
+  useEffect(() => {
+    const prev = prevActiveRef.current
+    if (prev !== safeActive) {
+      setLeavingIndex(prev)
+      prevActiveRef.current = safeActive
+      const timer = window.setTimeout(() => {
+        setLeavingIndex((cur) => (cur === prev ? null : cur))
+      }, 1050)
+      return () => window.clearTimeout(timer)
+    }
   }, [safeActive])
 
   // Respect prefers-reduced-motion
@@ -667,9 +706,11 @@ export function Hero({
       className="relative touch-pan-y overflow-hidden bg-night select-none md:min-h-hero lg:max-h-[41rem]"
     >
       {/* Layered Crossfade Vehicle Slides (lazy mounted on demand; slide 0 prioritized) */}
-      <div className="absolute inset-0" aria-hidden="true">
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
         {slides.map((slide, idx) => {
           const isCurrent = idx === safeActive
+          const isLeaving = idx === leavingIndex && !isCurrent
+          const isEntered = enteredIndices.includes(idx)
           const shouldMount = idx === 0 || isCurrent || mountedIndices.includes(idx)
           if (!shouldMount) return null
 
@@ -677,14 +718,22 @@ export function Hero({
             <div
               key={slide.id}
               className={cn(
-                'absolute inset-0 transition-opacity duration-700 ease-out',
-                isCurrent ? 'z-1 opacity-100' : 'z-0 opacity-0 pointer-events-none',
+                'absolute inset-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                isCurrent
+                  ? isEntered
+                    ? 'z-2 opacity-100'
+                    : 'z-2 opacity-0'
+                  : isLeaving
+                    ? 'z-1 opacity-100 pointer-events-none'
+                    : 'z-0 opacity-0 pointer-events-none',
               )}
             >
               <HeroSlideMedia
                 slide={slide}
                 isPrimary={idx === 0}
                 isCurrent={isCurrent}
+                isZoomActive={isCurrent || isLeaving}
+                isPaused={isPaused}
                 isReducedMotion={isReducedMotion}
                 failedUrls={failedUrls}
                 onImageError={handleImageError}
@@ -693,8 +742,8 @@ export function Hero({
           )
         })}
         {/* Contrast overlays for WCAG AA readability on both mobile & desktop */}
-        <div className="absolute inset-0 z-2 bg-night/72 md:bg-night/48" />
-        <div className="hero-shade absolute inset-0 z-2" />
+        <div className="absolute inset-0 z-3 bg-night/72 md:bg-night/48" />
+        <div className="hero-shade absolute inset-0 z-3" />
       </div>
 
       {/* Foreground Content & Controls in Normal Document Flow (Zero Overlap Across 320px-1920px) */}

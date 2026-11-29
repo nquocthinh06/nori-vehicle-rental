@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { FLOATING_STACK_GAP_PX, useFloatingSlot, useFloatingUi } from './floating-ui-provider'
 import { Button } from './ui'
 import { Icon } from './ui/icon'
 
@@ -12,26 +13,70 @@ interface BeforeInstallPromptEvent extends Event {
 
 const INSTALL_DISMISSED_KEY = 'nori_pwa_install_dismissed'
 
+function detectStandaloneMode(): boolean {
+  if (typeof window === 'undefined') return false
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: window-controls-overlay)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true ||
+    document.referrer.startsWith('android-app://')
+  )
+}
+
 export function PwaManager() {
-  const pathname = usePathname()
+  const pathname = usePathname() ?? '/'
   const [offline, setOffline] = useState(false)
   const [updateReady, setUpdateReady] = useState<ServiceWorkerRegistration | null>(null)
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [iosGuideOpen, setIosGuideOpen] = useState(false)
   const [dismissed, setDismissed] = useState(true)
-  const [isStandalone, setIsStandalone] = useState(false)
+  const [isInstalled, setIsInstalled] = useState(false)
   const [isIosSafari, setIsIosSafari] = useState(false)
+
+  const installCardRef = useRef<HTMLDivElement>(null)
+  const { bottomBarTop, aiLauncherTop, pwaInstallTop, isAiChatOpen } = useFloatingUi()
 
   useEffect(() => {
     setOffline(typeof navigator !== 'undefined' ? !navigator.onLine : false)
-    setIsStandalone(
-      window.matchMedia('(display-mode: standalone)').matches ||
-        (window.navigator as Navigator & { standalone?: boolean }).standalone === true,
-    )
+    setIsInstalled(detectStandaloneMode())
     setIsIosSafari(
       /iPad|iPhone|iPod/.test(window.navigator.userAgent) &&
         !/CriOS|FxiOS|EdgiOS/.test(window.navigator.userAgent),
     )
+
+    // Detect already-installed WebAPK / PWA when browser supports getInstalledRelatedApps
+    const navWithApps = window.navigator as Navigator & {
+      getInstalledRelatedApps?: () => Promise<unknown[]>
+    }
+    if (typeof navWithApps.getInstalledRelatedApps === 'function') {
+      navWithApps
+        .getInstalledRelatedApps()
+        .then((apps) => {
+          if (Array.isArray(apps) && apps.length > 0) {
+            setIsInstalled(true)
+          }
+        })
+        .catch(() => undefined)
+    }
+
+    const standaloneMq = window.matchMedia('(display-mode: standalone)')
+    const onDisplayModeChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        setIsInstalled(true)
+        setInstallPrompt(null)
+      }
+    }
+    standaloneMq.addEventListener('change', onDisplayModeChange)
+
+    const onAppInstalled = () => {
+      setIsInstalled(true)
+      setInstallPrompt(null)
+      setIosGuideOpen(false)
+    }
+    window.addEventListener('appinstalled', onAppInstalled)
+
     const onOnline = () => setOffline(false)
     const onOffline = () => setOffline(true)
     window.addEventListener('online', onOnline)
@@ -41,8 +86,19 @@ export function PwaManager() {
       typeof window !== 'undefined' && window.localStorage.getItem(INSTALL_DISMISSED_KEY) === '1'
     setDismissed(wasDismissed)
 
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === INSTALL_DISMISSED_KEY) {
+        setDismissed(e.newValue === '1')
+      }
+    }
+    window.addEventListener('storage', onStorage)
+
     const onBeforeInstall = (event: Event) => {
       event.preventDefault()
+      if (detectStandaloneMode()) {
+        setIsInstalled(true)
+        return
+      }
       setInstallPrompt(event as BeforeInstallPromptEvent)
     }
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
@@ -87,8 +143,11 @@ export function PwaManager() {
     }
 
     return () => {
+      standaloneMq.removeEventListener('change', onDisplayModeChange)
+      window.removeEventListener('appinstalled', onAppInstalled)
       window.removeEventListener('online', onOnline)
       window.removeEventListener('offline', onOffline)
+      window.removeEventListener('storage', onStorage)
       window.removeEventListener('beforeinstallprompt', onBeforeInstall)
     }
   }, [])
@@ -109,7 +168,10 @@ export function PwaManager() {
     await installPrompt.prompt()
     const choice = await installPrompt.userChoice
     if (choice.outcome === 'accepted') {
+      setIsInstalled(true)
       setInstallPrompt(null)
+    } else {
+      dismissInstall()
     }
   }
 
@@ -125,11 +187,40 @@ export function PwaManager() {
       navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true })
     }
     updateReady.waiting.postMessage({ type: 'SKIP_WAITING' })
-    // Fallback if controllerchange does not fire within 1.5s
     window.setTimeout(reloadOnce, 1500)
   }
 
-  if (pathname?.startsWith('/dashboard')) return null
+  const isDashboardOrAdmin = pathname.startsWith('/dashboard') || pathname.startsWith('/admin')
+  const isInstallBlockedRoute =
+    isDashboardOrAdmin || pathname.startsWith('/offline') || pathname.startsWith('/checkout')
+
+  const showInstallPrompt = Boolean(
+    !isInstallBlockedRoute && !isInstalled && !dismissed && !isAiChatOpen && installPrompt,
+  )
+  const showIosGuide = Boolean(
+    !isInstallBlockedRoute &&
+    !isInstalled &&
+    !dismissed &&
+    !isAiChatOpen &&
+    !installPrompt &&
+    isIosSafari,
+  )
+
+  const installAnchorTop = Math.max(bottomBarTop, aiLauncherTop)
+  const installBottomStyle =
+    installAnchorTop > 0 ? { bottom: `${installAnchorTop + FLOATING_STACK_GAP_PX}px` } : undefined
+
+  useFloatingSlot('pwa-install', installCardRef, showInstallPrompt || showIosGuide, [
+    installAnchorTop,
+    iosGuideOpen,
+    pathname,
+  ])
+
+  if (isDashboardOrAdmin) return null
+
+  const updateAnchorTop = Math.max(bottomBarTop, aiLauncherTop, pwaInstallTop)
+  const updateBottomStyle =
+    updateAnchorTop > 0 ? { bottom: `${updateAnchorTop + FLOATING_STACK_GAP_PX}px` } : undefined
 
   return (
     <>
@@ -151,20 +242,33 @@ export function PwaManager() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 right-4 z-50 flex max-w-sm items-center gap-3 rounded-card border border-brand/30 bg-night px-4 py-3 text-small text-inverse shadow-float lg:bottom-5"
+          style={updateBottomStyle}
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-4 right-4 z-50 mx-auto flex max-w-sm items-center gap-2.5 rounded-card border border-brand/30 bg-night px-4 py-3 text-small text-inverse shadow-float lg:bottom-6 lg:left-auto lg:right-6 lg:mx-0"
         >
-          <span className="flex-1">NORI có phiên bản cập nhật mới.</span>
+          <span className="min-w-0 flex-1">NORI có phiên bản cập nhật mới.</span>
           <Button size="sm" onClick={applyUpdate} className="shrink-0">
             Cập nhật
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-label="Đóng thông báo cập nhật"
+            onClick={() => setUpdateReady(null)}
+            className="shrink-0 text-inverse/80 hover:bg-night-soft hover:text-inverse"
+          >
+            <Icon name="close" className="size-4" />
           </Button>
         </div>
       )}
 
-      {!isStandalone && !dismissed && installPrompt && (
+      {showInstallPrompt && (
         <div
+          ref={installCardRef}
           role="region"
           aria-label="Cài đặt ứng dụng NORI"
-          className="fixed bottom-20 left-4 right-4 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-card border border-line bg-canvas p-3.5 shadow-float lg:bottom-5 lg:left-auto lg:right-5"
+          data-testid="nori-pwa-install-prompt"
+          style={installBottomStyle}
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-4 right-4 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-card border border-line bg-canvas p-3.5 shadow-float lg:bottom-6 lg:left-auto lg:right-6 lg:mx-0 lg:w-[min(26rem,calc(100vw-3rem))]"
         >
           <div className="min-w-0">
             <p className="text-small font-semibold text-ink">Cài đặt ứng dụng NORI</p>
@@ -178,6 +282,7 @@ export function PwaManager() {
               size="sm"
               variant="ghost"
               aria-label="Đóng gợi ý cài đặt"
+              title="Đóng"
               onClick={dismissInstall}
             >
               <Icon name="close" className="size-4" />
@@ -186,11 +291,14 @@ export function PwaManager() {
         </div>
       )}
 
-      {!isStandalone && !dismissed && !installPrompt && isIosSafari && (
+      {showIosGuide && (
         <div
+          ref={installCardRef}
           role="region"
           aria-label="Hướng dẫn cài đặt trên iPhone"
-          className="fixed bottom-20 left-4 right-4 z-40 mx-auto max-w-md rounded-card border border-line bg-canvas p-3.5 shadow-float lg:hidden"
+          data-testid="nori-pwa-ios-guide"
+          style={installBottomStyle}
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-4 right-4 z-40 mx-auto max-w-md rounded-card border border-line bg-canvas p-3.5 shadow-float lg:hidden"
         >
           <div className="flex items-start justify-between gap-2">
             <div>

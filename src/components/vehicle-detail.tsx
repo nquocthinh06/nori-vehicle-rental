@@ -30,6 +30,7 @@ import {
 } from '@/lib/rental-rules'
 import { useAuth } from './auth-provider'
 import { FavoriteButton } from './favorite-button'
+import { useFloatingSlot } from './floating-ui-provider'
 import { categoryLabels } from './vehicle-card'
 import {
   Badge,
@@ -152,6 +153,8 @@ export function VehicleDetail({
   site?: VehicleDetailSiteInfo
 }) {
   const [intent, setIntent] = useState<'rent' | 'buy'>('rent')
+  const stickyBarRef = useRef<HTMLDivElement>(null)
+  useFloatingSlot('bottom-bar', stickyBarRef, true)
   const [galleryScope, setGalleryScope] = useState<'catalogue' | 'instance'>('catalogue')
   const [kind, setKind] = useState<GalleryKind | 'ALL' | 'TECH'>('ALL')
   const [imageIndex, setImageIndex] = useState(0)
@@ -2400,7 +2403,10 @@ export function VehicleDetail({
       </Container>
 
       {/* Mobile Fixed Action Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-canvas/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+      <div
+        ref={stickyBarRef}
+        className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-canvas/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden"
+      >
         <div className="min-w-0">
           <Text className="text-micro text-muted">
             {intent === 'rent' ? 'Giá thuê / ngày' : 'Giá bán'}

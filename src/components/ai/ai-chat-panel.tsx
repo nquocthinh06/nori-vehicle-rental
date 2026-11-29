@@ -101,7 +101,10 @@ export function AIChatPanel({ onClose }: { onClose: () => void }) {
   const [sending, setSending] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [isOnline, setIsOnline] = useState(true)
-  const [mobileViewportHeight, setMobileViewportHeight] = useState<number | null>(null)
+  const [mobileViewport, setMobileViewport] = useState<{
+    height: number
+    offsetTop: number
+  } | null>(null)
 
   const abortRef = useRef<AbortController | null>(null)
   const listEndRef = useRef<HTMLDivElement>(null)
@@ -121,23 +124,28 @@ export function AIChatPanel({ onClose }: { onClose: () => void }) {
     }
   }, [])
 
-  // Lock background scroll & sync visualViewport height on mobile virtual keyboard
+  // Lock background scroll & sync visualViewport height/offsetTop on mobile virtual keyboard
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)')
     const syncViewport = () => {
       document.body.style.overflow = mq.matches ? 'hidden' : ''
       if (mq.matches && window.visualViewport) {
-        setMobileViewportHeight(Math.round(window.visualViewport.height))
+        setMobileViewport({
+          height: Math.round(window.visualViewport.height),
+          offsetTop: Math.max(0, Math.round(window.visualViewport.offsetTop)),
+        })
       } else {
-        setMobileViewportHeight(null)
+        setMobileViewport(null)
       }
     }
     syncViewport()
     mq.addEventListener('change', syncViewport)
     window.visualViewport?.addEventListener('resize', syncViewport)
+    window.visualViewport?.addEventListener('scroll', syncViewport)
     return () => {
       mq.removeEventListener('change', syncViewport)
       window.visualViewport?.removeEventListener('resize', syncViewport)
+      window.visualViewport?.removeEventListener('scroll', syncViewport)
       document.body.style.overflow = ''
     }
   }, [])
@@ -404,7 +412,11 @@ export function AIChatPanel({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-label="Trợ lý AI NORI"
       data-testid="nori-ai-panel"
-      style={mobileViewportHeight ? { height: `${mobileViewportHeight}px` } : undefined}
+      style={
+        mobileViewport
+          ? { height: `${mobileViewport.height}px`, top: `${mobileViewport.offsetTop}px` }
+          : undefined
+      }
       className={[
         'fixed z-50 flex flex-col overflow-hidden bg-canvas text-ink shadow-float',
         // Mobile full-screen with safe-area & dynamic viewport height (keyboard-safe)
@@ -720,6 +732,9 @@ export function AIChatPanel({ onClose }: { onClose: () => void }) {
               disabled={sending || !isOnline || Boolean(isUnavailableBanner)}
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              onFocus={() => {
+                window.setTimeout(() => listEndRef.current?.scrollIntoView({ block: 'end' }), 150)
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault()

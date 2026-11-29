@@ -1,5 +1,18 @@
 # NHẬT KÝ THAY ĐỔI VÀ NÂNG CẤP HỆ THỐNG NORI (CHANGELOG)
 
+## [Phiên bản 2.8.1] — 2026-11-29: Cơ chế Điều phối Floating UI Chống Chồng Lấn & Hoàn thiện Chuyển động Hero Carousel
+
+- **`src/components/floating-ui-provider.tsx` (Mới)**:
+  - Xây dựng `FloatingUiProvider` và hook `useFloatingSlot` đo vị trí/kích thước thực tế từ cạnh đáy viewport qua `ResizeObserver` + `window.resize` + `visualViewport`, chuẩn hóa phân tầng `FLOATING_Z_INDEX` (`bottomBar: 30`, `floatingControl: 40`, `backdrop: 45`, `overlay: 50`).
+- **`src/components/pwa-manager.tsx`, `src/components/ai/ai-assistant-launcher.tsx`, `src/components/mobile-bottom-nav.tsx`, `src/components/vehicle-detail.tsx`, `src/components/catalogue.tsx`, `src/app/(frontend)/layout.tsx`**:
+  - Giữ nút Trợ lý AI ở góc dưới phải và tự động đặt phía trên `MobileBottomNav` / `StickyBookingBar` (`+12px`).
+  - Tự động đặt PWA Install Prompt / iOS Guide phía trên nút Trợ lý AI với khoảng cách tối thiểu `16px` dựa trên kích thước đo thực tế, tạm ẩn khi mở khung chat AI, khi ở `/checkout` hoặc khi đã cài đặt (`display-mode: standalone`, `navigator.standalone`, `getInstalledRelatedApps`, `appinstalled`), ghi nhớ trạng thái đóng qua `localStorage` và bổ sung nút đóng cho banner cập nhật SW.
+  - Nâng backdrop bộ lọc di động lên `z-[45]` và đồng bộ `visualViewport.offsetTop` + `height` trong `src/components/ai/ai-chat-panel.tsx` khi mở bàn phím ảo.
+- **`src/components/home/hero.tsx`, `src/app/(frontend)/styles.css`**:
+  - Nâng cấp crossfade Hero Carousel lên `1000ms cubic-bezier(0.22, 1, 0.36, 1)` mượt mà ngay cả ở lần tải đầu của các slide lazy-mount, kết hợp hiệu ứng zoom nhẹ liên tục `noriHeroKenBurns` (`scale(1) -> scale(1.055)` trong `7.5s`, tạm dừng theo Pause và tắt theo `prefers-reduced-motion`).
+- **`DESIGN.md`, `tests/e2e/mobile-pwa.spec.ts`, `tests/e2e/upgrade-workflows.spec.ts`**:
+  - Bổ sung quy chuẩn Floating UI Layering vào `DESIGN.md` và Playwright E2E regression test kiểm chứng 7 viewport (`320px–1920px`), `StickyBookingBar`, đóng/mở AI chat, trạng thái đã đóng/đã cài đặt và hiệu ứng Hero Ken Burns.
+
 ## [Phiên bản 2.8.0] — 2026-11-29: Tinh chỉnh Minimalist UI cho Hero Carousel Trang chủ
 
 - **`src/components/home/hero.tsx`**:

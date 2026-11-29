@@ -95,6 +95,15 @@
   }
 }
 
+@keyframes noriHeroKenBurns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.055);
+  }
+}
+
 @layer base {
   :root {
     color-scheme: light;

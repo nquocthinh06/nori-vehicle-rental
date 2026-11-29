@@ -18,6 +18,7 @@ import { AuthProvider } from '@/components/auth-provider'
 import { NotificationProvider } from '@/components/booking-notification-center'
 import { FavoritesProvider } from '@/components/favorites-provider'
 import { ConditionalFooter, ConditionalMaintenanceBanner } from '@/components/conditional-footer'
+import { FloatingUiProvider } from '@/components/floating-ui-provider'
 import { MobileBottomNav } from '@/components/mobile-bottom-nav'
 import { AIAssistantLauncher } from '@/components/ai/ai-assistant-launcher'
 import { PwaManager } from '@/components/pwa-manager'
@@ -104,17 +105,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <AuthProvider>
             <NotificationProvider>
               <FavoritesProvider>
-                <PwaManager />
-                {site.maintenanceBannerEnabled && site.maintenanceBannerText && (
-                  <ConditionalMaintenanceBanner text={site.maintenanceBannerText} />
-                )}
-                <SiteHeader />
-                {children}
-                <ConditionalFooter>
-                  <SiteFooter site={site} />
-                </ConditionalFooter>
-                <MobileBottomNav />
-                <AIAssistantLauncher />
+                <FloatingUiProvider>
+                  <PwaManager />
+                  {site.maintenanceBannerEnabled && site.maintenanceBannerText && (
+                    <ConditionalMaintenanceBanner text={site.maintenanceBannerText} />
+                  )}
+                  <SiteHeader />
+                  {children}
+                  <ConditionalFooter>
+                    <SiteFooter site={site} />
+                  </ConditionalFooter>
+                  <MobileBottomNav />
+                  <AIAssistantLauncher />
+                </FloatingUiProvider>
               </FavoritesProvider>
             </NotificationProvider>
           </AuthProvider>

@@ -650,12 +650,14 @@ test.describe('NORI Upgrade Suite: Booking Edit, Post-Approval Notification, Her
     await expect(carousel).toBeVisible()
     await expect(carousel.locator('h1')).toContainText('Mọi hành trình.')
 
-    // HR-01: First slide vehicle image loaded sharply with naturalWidth > 0
+    // HR-01: First slide vehicle image loaded sharply with naturalWidth > 0 and gentle Ken Burns zoom
     const firstHeroImg = carousel.locator('img').first()
     await expect(firstHeroImg).toHaveJSProperty('complete', true)
     expect(await firstHeroImg.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(
       600,
     )
+    const heroAnimName = await firstHeroImg.evaluate((el) => getComputedStyle(el).animationName)
+    expect(heroAnimName).toContain('noriHeroKenBurns')
 
     // Minimalist UI assertions: no pill wrapper, no numeric counter, no prev/next arrows, no progress bar
     await expect(carousel.getByRole('button', { name: 'Chuyển về slide trước' })).toHaveCount(0)

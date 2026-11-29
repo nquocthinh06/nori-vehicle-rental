@@ -2,8 +2,10 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useRef } from 'react'
 import { useAuth } from './auth-provider'
 import { useFavorites } from './favorites-provider'
+import { useFloatingSlot } from './floating-ui-provider'
 import { Icon, type IconName } from './ui/icon'
 import { cn } from './ui'
 
@@ -11,10 +13,15 @@ export function MobileBottomNav() {
   const pathname = usePathname() ?? '/'
   const { user } = useAuth()
   const { slugs, hydrated } = useFavorites()
+  const navRef = useRef<HTMLElement>(null)
 
   // Hide on Admin dashboard, vehicle detail (which has its own Sticky Booking Bar), and checkout
   const isVehicleDetail = /^\/vehicles\/[^/]+/.test(pathname)
-  if (pathname.startsWith('/dashboard') || pathname.startsWith('/checkout') || isVehicleDetail) {
+  const isHidden =
+    pathname.startsWith('/dashboard') || pathname.startsWith('/checkout') || isVehicleDetail
+  useFloatingSlot('bottom-bar', navRef, !isHidden)
+
+  if (isHidden) {
     return null
   }
 
@@ -65,6 +72,7 @@ export function MobileBottomNav() {
 
   return (
     <nav
+      ref={navRef}
       aria-label="Điều hướng nhanh trên di động"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
