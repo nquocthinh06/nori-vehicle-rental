@@ -66,10 +66,10 @@ Nền tảng cho thuê xe tự lái và hỗ trợ tư vấn mua phương tiện
 
 ## Thành viên và phân công
 
-| Thành viên                | Vai trò                                   | GitHub / Danh tính                                  | Trách nhiệm chính                                                                                                                     |
-| ------------------------- | ----------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **Nguyễn Quốc Thịnh**     | Backend Developer (BE) & Project Lead     | [`@nquocthinh06`](https://github.com/nquocthinh06)  | Kiến trúc hệ thống, Payload CMS, Database, API, nghiệp vụ, bảo mật, kiểm thử BE, triển khai và tài liệu BE                            |
-| **Nguyễn Thị Thanh Trúc** | Frontend Developer (FE) & UI/UX Developer | _Chưa công bố tài khoản GitHub xác thực trong repo_ | Thiết kế UI/UX, Design System NORI, giao diện khách hàng & Admin Dashboard, Responsive, PWA, tích hợp API, kiểm thử FE và tài liệu FE |
+| Thành viên                | Vai trò                                   | GitHub / Danh tính                                         | Trách nhiệm chính                                                                                                                     |
+| ------------------------- | ----------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Nguyễn Quốc Thịnh**     | Backend Developer (BE) & Project Lead     | [`@nquocthinh06`](https://github.com/nquocthinh06)         | Kiến trúc hệ thống, Payload CMS, Database, API, nghiệp vụ, bảo mật, kiểm thử BE, triển khai và tài liệu BE                            |
+| **Nguyễn Thị Thanh Trúc** | Frontend Developer (FE) & UI/UX Developer | [`@nguyentruc241006`](https://github.com/nguyentruc241006) | Thiết kế UI/UX, Design System NORI, giao diện khách hàng & Admin Dashboard, Responsive, PWA, tích hợp API, kiểm thử FE và tài liệu FE |
 
 <details>
 <summary><strong>Xem bảng phân công chi tiết theo module và hạng mục công việc</strong></summary>
@@ -93,7 +93,7 @@ Nền tảng cho thuê xe tự lái và hỗ trợ tư vấn mua phương tiện
 - Review code, rà soát Pull Request và nghiệm thu hệ thống.
 - Hoàn thiện tài liệu và báo cáo dự án.
 
-> **Lưu ý:** Bảng trên thể hiện phạm vi trách nhiệm được phân công trong nhóm; không tự ý suy đoán danh tính GitHub chưa xác thực và không thay thế lịch sử đóng góp thực tế trên GitHub.
+> **Lưu ý:** Bảng trên thể hiện phạm vi trách nhiệm được phân công trong nhóm và không thay thế lịch sử đóng góp thực tế trên GitHub.
 
 </details>
 
