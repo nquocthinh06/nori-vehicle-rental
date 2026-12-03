@@ -1,0 +1,75 @@
+name: Bug Report
+description: Báo cáo lỗi phát sinh trên Backend, Frontend hoặc Tích hợp hệ thống NORI Vehicle Rental
+title: '[BUG] '
+labels:
+  - bug
+body:
+  - type: dropdown
+    id: component_area
+    attributes:
+      label: Phân vùng xảy ra lỗi
+      options:
+        - Backend (API / Database / Auth / Pricing / Payment)
+        - Frontend (UI / Responsive / Hydration / PWA)
+        - Integration (FE <-> BE / Booking / Checkout / Admin)
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Mức độ ưu tiên
+      options:
+        - priority-high
+        - priority-medium
+        - priority-low
+    validations:
+      required: true
+  - type: input
+    id: assignee_name
+    attributes:
+      label: Người phụ trách xử lý dự kiến
+      placeholder: 'Nguyễn Quốc Thịnh (BE) / Nguyễn Thị Thanh Trúc (FE)'
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Mô tả lỗi
+      description: Mô tả rõ hành vi lỗi và trang/endpoint bị ảnh hưởng
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Các bước tái hiện
+      value: |
+        1. Truy cập route / gọi API:
+        2. Thực hiện thao tác:
+        3. Quan sát lỗi:
+    validations:
+      required: true
+  - type: textarea
+    id: expected_vs_actual
+    attributes:
+      label: Kết quả mong đợi & Thực tế
+      description: Nêu rõ kết quả đúng theo nghiệp vụ và kết quả lỗi quan sát được
+    validations:
+      required: true
+  - type: textarea
+    id: environment_and_data
+    attributes:
+      label: Môi trường & Kiểm tra bảo toàn dữ liệu
+      value: |
+        - Trình duyệt / Thiết bị:
+        - Nhánh Git / Commit:
+        - Tác động tới nori.db / PostgreSQL / media/: Không / Có (mô tả cụ thể)
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Tiêu chí nghiệm thu & Kiểm thử hồi quy
+      description: Điều kiện xác nhận đã sửa triệt để và lệnh kiểm thử hồi quy cần chạy
+      value: |
+        - Có test hồi quy kiểm chứng PASS trên DB cô lập
+        - pnpm typecheck && pnpm lint && pnpm test
