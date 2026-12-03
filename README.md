@@ -97,6 +97,15 @@ Nền tảng cho thuê xe tự lái và hỗ trợ tư vấn mua phương tiện
 
 </details>
 
+### Project Management
+
+- **Tổng quan phân công:** [Issue #7 — Phân công công việc BE / FE](https://github.com/nquocthinh06/nori-vehicle-rental/issues/7)
+- **Backend Tasks (`@nquocthinh06`):** [Danh sách Issues Backend](https://github.com/nquocthinh06/nori-vehicle-rental/issues?q=is%3Aissue+assignee%3Anquocthinh06+label%3Abackend) · [Backend Epic #14](https://github.com/nquocthinh06/nori-vehicle-rental/issues/14)
+- **Frontend Tasks (`@nguyentruc241006`):** [Danh sách Issues Frontend](https://github.com/nquocthinh06/nori-vehicle-rental/issues?q=is%3Aissue+assignee%3Anguyentruc241006+label%3Afrontend) · [Frontend Epics #8–#13](https://github.com/nquocthinh06/nori-vehicle-rental/issues?q=is%3Aissue+assignee%3Anguyentruc241006+label%3Aepic)
+- **Integration Tasks:** [Label `integration`](https://github.com/nquocthinh06/nori-vehicle-rental/issues?q=is%3Aissue+label%3Aintegration)
+- **Milestones:** [NORI GitHub Milestones](https://github.com/nquocthinh06/nori-vehicle-rental/milestones)
+- **GitHub Projects:** [Repository Projects](https://github.com/nquocthinh06/nori-vehicle-rental/projects) *(cần cấp scope `project` / `read:project` để khởi tạo và đồng bộ board tự động)*
+
 ## Kiến trúc hệ thống
 
 ```mermaid
