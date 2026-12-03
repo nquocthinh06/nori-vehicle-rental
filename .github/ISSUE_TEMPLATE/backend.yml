@@ -8,7 +8,7 @@ body:
     id: task_code
     attributes:
       label: Mã công việc
-      description: 'Ví dụ: BE-01, BE-04 (theo docs/TASK_ASSIGNMENT.md)'
+      description: 'Ví dụ: BE-01, BE-04 (xem bảng phân công tại README.md)'
       placeholder: 'BE-XX'
     validations:
       required: true
