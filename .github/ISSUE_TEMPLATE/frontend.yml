@@ -1,0 +1,80 @@
+name: Frontend Task (FE)
+description: Tạo công việc Frontend, UI/UX, Responsive, PWA hoặc Kiểm thử giao diện cho NORI Vehicle Rental
+title: '[FE] '
+labels:
+  - frontend
+  - ui-ux
+body:
+  - type: input
+    id: task_code
+    attributes:
+      label: Mã công việc
+      description: 'Ví dụ: FE-01, FE-06 (xem bảng phân công tại README.md)'
+      placeholder: 'FE-XX'
+    validations:
+      required: true
+  - type: input
+    id: assignee_name
+    attributes:
+      label: Người phụ trách
+      value: 'Nguyễn Thị Thanh Trúc (Frontend & UI/UX Developer)'
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Mức độ ưu tiên
+      options:
+        - priority-high
+        - priority-medium
+        - priority-low
+    validations:
+      required: true
+  - type: checkboxes
+    id: extra_labels
+    attributes:
+      label: Phân hệ giao diện liên quan
+      description: Ghi chú nhãn bổ sung cần gắn (responsive, pwa, testing, documentation, integration)
+      options:
+        - label: responsive (Desktop / Tablet / Mobile 375px)
+        - label: pwa (Manifest / Service Worker / Offline UX)
+        - label: testing (Playwright E2E / Mobile WebKit / Axe A11y)
+        - label: integration (Kết nối API / DTO / Server Components)
+        - label: documentation (DESIGN.md / PWA / Responsive Audit)
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Nội dung yêu cầu
+      description: Mô tả chi tiết luồng người dùng, giao diện, trạng thái phản hồi và chuẩn UI/UX NORI
+    validations:
+      required: true
+  - type: textarea
+    id: source_scope
+    attributes:
+      label: Phạm vi source code
+      description: Liệt kê các tệp/thư mục dự kiến thay đổi (ví dụ src/components/*, src/app/(frontend)/**/page.tsx, styles.css)
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Tiêu chí nghiệm thu
+      description: Đạt chuẩn giao diện, responsive, accessibility WCAG 2.2 AA và đồng bộ dữ liệu thật từ API
+    validations:
+      required: true
+  - type: textarea
+    id: testing_requirements
+    attributes:
+      label: Yêu cầu kiểm thử
+      value: |
+        - pnpm typecheck
+        - pnpm lint
+        - pnpm build
+        - pnpm test:e2e:isolated
+    validations:
+      required: true
+  - type: input
+    id: dependencies
+    attributes:
+      label: Các công việc phụ thuộc
+      placeholder: 'Ví dụ: BE-04, INT-01 (hoặc Không)'

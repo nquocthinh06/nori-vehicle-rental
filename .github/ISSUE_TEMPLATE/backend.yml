@@ -1,0 +1,80 @@
+name: Backend Task (BE)
+description: Tạo công việc Backend, Database, API, Bảo mật hoặc Hạ tầng cho NORI Vehicle Rental
+title: '[BE] '
+labels:
+  - backend
+body:
+  - type: input
+    id: task_code
+    attributes:
+      label: Mã công việc
+      description: 'Ví dụ: BE-01, BE-04 (xem bảng phân công tại README.md)'
+      placeholder: 'BE-XX'
+    validations:
+      required: true
+  - type: input
+    id: assignee_name
+    attributes:
+      label: Người phụ trách
+      value: 'Nguyễn Quốc Thịnh (Backend Developer & Project Lead)'
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Mức độ ưu tiên
+      options:
+        - priority-high
+        - priority-medium
+        - priority-low
+    validations:
+      required: true
+  - type: checkboxes
+    id: extra_labels
+    attributes:
+      label: Phân hệ kỹ thuật liên quan
+      description: Ghi chú nhãn bổ sung cần gắn (database, api, security, testing, documentation, integration)
+      options:
+        - label: database (SQLite / PostgreSQL / Migrations / Backup)
+        - label: api (Route Handlers / Payload CMS / Webhooks)
+        - label: security (Auth / RBAC / SSRF / Data Integrity)
+        - label: testing (Unit / Integration / Admin Isolated)
+        - label: documentation (API / Architecture / Runbook)
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Nội dung yêu cầu
+      description: Mô tả chi tiết nghiệp vụ, quy tắc xử lý hoặc vấn đề backend cần giải quyết
+    validations:
+      required: true
+  - type: textarea
+    id: source_scope
+    attributes:
+      label: Phạm vi source code
+      description: Liệt kê các tệp/thư mục dự kiến thay đổi (ví dụ src/collections/*, src/lib/*, src/app/(frontend)/nori-api/*)
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Tiêu chí nghiệm thu
+      description: Các điều kiện định lượng để đánh dấu hoàn thành công việc
+    validations:
+      required: true
+  - type: textarea
+    id: testing_requirements
+    attributes:
+      label: Yêu cầu kiểm thử
+      description: Các lệnh bắt buộc (pnpm typecheck, pnpm lint, pnpm db:check, pnpm test, pnpm test:admin)
+      value: |
+        - pnpm typecheck
+        - pnpm lint
+        - pnpm db:check
+        - pnpm test
+    validations:
+      required: true
+  - type: input
+    id: dependencies
+    attributes:
+      label: Các công việc phụ thuộc
+      placeholder: 'Ví dụ: BE-01, INT-01 (hoặc Không)'
