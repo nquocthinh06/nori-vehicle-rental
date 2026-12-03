@@ -447,3 +447,18 @@ Hệ thống tài liệu đầy đủ của dự án được lưu trữ trong t
 - [docs/DATA_SOURCE_MANIFEST.md](docs/DATA_SOURCE_MANIFEST.md) — 21 models source manifest từ `sources-manifest.json`, `catalogue-version.json`, `verified-enrichment.json`.
 - [docs/DATABASE_TEST_REPORT.md](docs/DATABASE_TEST_REPORT.md) — Báo cáo kiểm thử DB-01..22 (dual PG 18.6), media backup, Neon BLOCKED.
 - [docs/IMPORT_TEST_REPORT.md](docs/IMPORT_TEST_REPORT.md) — Báo cáo kiểm thử Smart Import unit (`5/5` subtests PASS trong `pnpm test`) + E2E-01..15 PASS.
+
+---
+
+## Project Team & Responsibilities
+
+| STT | Họ và tên | Vai trò | Trách nhiệm chính |
+|---|---|---|---|
+| 01 | Nguyễn Quốc Thịnh | Project Lead & Backend Developer | Backend, Database, API, nghiệp vụ, bảo mật, kiểm thử và triển khai |
+| 02 | Nguyễn Thị Thanh Trúc | Frontend & UI/UX Developer | Frontend, UI/UX, Responsive, PWA, tích hợp API và kiểm thử giao diện |
+
+Chi tiết phân chia module, phân loại mã nguồn và quy trình làm việc nhóm xem thêm tại:
+
+- [TEAM_CONTRIBUTIONS.md](TEAM_CONTRIBUTIONS.md) — Bảng đóng góp, phạm vi trách nhiệm và phân loại source code (BE / FE / Shared-Integration).
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Quy chuẩn Git Branch, Conventional Commits, quy tắc bảo toàn dữ liệu và Pull Request.
+- [docs/TASK_ASSIGNMENT.md](docs/TASK_ASSIGNMENT.md) — Bảng phân chia công việc chi tiết theo từng module và danh mục GitHub Issues.
